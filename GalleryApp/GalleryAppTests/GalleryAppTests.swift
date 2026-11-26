@@ -5,8 +5,8 @@
 //  Created by Maksim Sazanovich
 //
 
-import XCTest
 @testable import GalleryApp
+import XCTest
 
 final class GalleryAppTests: XCTestCase {
 

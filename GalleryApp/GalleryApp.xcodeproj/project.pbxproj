@@ -34,6 +34,7 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				App/Info.plist,
+				Core/Config/Secrets.xcconfig,
 				Core/Models/.gitkeep,
 				Core/Networking/.gitkeep,
 				Features/Detail/.gitkeep,
@@ -288,6 +289,8 @@
 /* Begin XCBuildConfiguration section */
 		B545376430B8AFBE009EE6EC /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = B545373930B8AFBA009EE6EC /* GalleryApp */;
+			baseConfigurationReferenceRelativePath = Core/Config/Secrets.xcconfig;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -320,6 +323,8 @@
 		};
 		B545376530B8AFBE009EE6EC /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = B545373930B8AFBA009EE6EC /* GalleryApp */;
+			baseConfigurationReferenceRelativePath = Core/Config/Secrets.xcconfig;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;

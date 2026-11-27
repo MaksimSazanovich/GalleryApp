@@ -8,6 +8,9 @@
 
 /* Begin PBXBuildFile section */
 		B55CB28E30B99CF300476A57 /* SnapKit in Frameworks */ = {isa = PBXBuildFile; productRef = B55CB28D30B99CF300476A57 /* SnapKit */; };
+		B55CB29130B9A3D900476A57 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = B55CB29030B9A3D900476A57 /* Kingfisher */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		B545375130B8AFBE009EE6EC /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -70,6 +73,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B55CB29130B9A3D900476A57 /* Kingfisher in Frameworks */,
 				B55CB28E30B99CF300476A57 /* SnapKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -133,6 +137,7 @@
 			name = GalleryApp;
 			packageProductDependencies = (
 				B55CB28D30B99CF300476A57 /* SnapKit */,
+				B55CB29030B9A3D900476A57 /* Kingfisher */,
 			);
 			productName = GalleryApp;
 			productReference = B545373730B8AFBA009EE6EC /* GalleryApp.app */;
@@ -218,6 +223,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				B55CB28C30B99CF300476A57 /* XCRemoteSwiftPackageReference "SnapKit" */,
+				B55CB28F30B9A3D900476A57 /* XCRemoteSwiftPackageReference "kingfisher" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B545373830B8AFBA009EE6EC /* Products */;
@@ -618,6 +624,14 @@
 				minimumVersion = 6.0.0;
 			};
 		};
+		B55CB28F30B9A3D900476A57 /* XCRemoteSwiftPackageReference "kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/kingfisher";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 8.16.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -625,6 +639,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = B55CB28C30B99CF300476A57 /* XCRemoteSwiftPackageReference "SnapKit" */;
 			productName = SnapKit;
+		};
+		B55CB29030B9A3D900476A57 /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B55CB28F30B9A3D900476A57 /* XCRemoteSwiftPackageReference "kingfisher" */;
+			productName = Kingfisher;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

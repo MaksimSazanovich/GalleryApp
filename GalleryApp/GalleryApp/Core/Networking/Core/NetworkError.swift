@@ -7,7 +7,7 @@
 
 import Foundation
 
-enum NetworkError: LocalizedError {
+enum NetworkError: LocalizedError, Equatable {
     case missingAPIKey
     case invalidURL
     case invalidResponse
@@ -42,6 +42,29 @@ enum NetworkError: LocalizedError {
             return "Server error (\(statusCode)). Please try again later."
         default:
             return "Unexpected server response (HTTP \(statusCode))."
+        }
+    }
+
+    static func == (lhs: NetworkError, rhs: NetworkError) -> Bool {
+        switch (lhs, rhs) {
+        case (.missingAPIKey, .missingAPIKey),
+            (.invalidURL, .invalidURL),
+            (.invalidResponse, .invalidResponse):
+            return true
+
+        case (let .httpError(lhsStatusCode), let .httpError(rhsStatusCode)):
+            return lhsStatusCode == rhsStatusCode
+
+        case let (.decodingError(lhsError), .decodingError(rhsError)),
+            let (.transportError(lhsError), .transportError(rhsError)):
+            let lhsNSError = lhsError as NSError
+            let rhsNSError = rhsError as NSError
+
+            return lhsNSError.domain == rhsNSError.domain
+            && lhsNSError.code == rhsNSError.code
+
+        default:
+            return false
         }
     }
 }

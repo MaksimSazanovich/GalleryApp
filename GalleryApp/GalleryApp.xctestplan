@@ -1,0 +1,37 @@
+{
+  "configurations" : [
+    {
+      "id" : "84D24747-16EC-46DE-8DC4-70C1D522CD16",
+      "name" : "Test Scheme Action",
+      "options" : {
+
+      }
+    }
+  ],
+  "defaultOptions" : {
+    "performanceAntipatternCheckerEnabled" : true,
+    "targetForVariableExpansion" : {
+      "containerPath" : "container:GalleryApp.xcodeproj",
+      "identifier" : "B545373630B8AFBA009EE6EC",
+      "name" : "GalleryApp"
+    }
+  },
+  "testTargets" : [
+    {
+      "parallelizable" : false,
+      "target" : {
+        "containerPath" : "container:GalleryApp.xcodeproj",
+        "identifier" : "B545374F30B8AFBE009EE6EC",
+        "name" : "GalleryAppTests"
+      }
+    },
+    {
+      "target" : {
+        "containerPath" : "container:GalleryApp.xcodeproj",
+        "identifier" : "B545375930B8AFBE009EE6EC",
+        "name" : "GalleryAppUITests"
+      }
+    }
+  ],
+  "version" : 1
+}

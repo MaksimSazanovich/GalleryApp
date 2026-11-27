@@ -19,7 +19,7 @@ final class UnsplashService: UnsplashServiceProtocol {
         self.apiKey = apiKey
     }
 
-    func fetchPhotos(page: Int, perPage: Int) async throws -> [Photo] {
+    func fetchPhotos(page: Int, perPage: Int = 30) async throws -> [Photo] {
         let dto: [PhotoDTO] = try await networkService.request(
             makeURLRequest(
                 path: "/photos",
@@ -49,7 +49,7 @@ final class UnsplashService: UnsplashServiceProtocol {
 
         guard let apiKey else { throw NetworkError.missingAPIKey }
         request.allHTTPHeaderFields = [
-            "Authorization": "Client-ID \(String(describing: apiKey))",
+            "Authorization": "Client-ID \(apiKey)",
             "Accept-Version": "v1"
         ]
 

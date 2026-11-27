@@ -23,7 +23,7 @@ final class GalleryViewModel {
             photos += page
             print(photos)
         } catch {
-
+            print(error.localizedDescription)
         }
     }
 }

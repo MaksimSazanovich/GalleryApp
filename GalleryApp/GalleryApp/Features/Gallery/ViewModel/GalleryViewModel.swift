@@ -49,6 +49,14 @@ final class GalleryViewModel {
         }
     }
 
+    func refreshPhotos() async {
+        guard state != .loading && state != .loadingMore else { return }
+
+        currentPage = 1
+        photos = []
+        await loadPhotos()
+    }
+
     func onRetry() {
         Task {
             await loadPhotos()

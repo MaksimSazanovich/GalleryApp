@@ -40,6 +40,8 @@ final class GalleryViewController: UIViewController {
         return label
     }()
 
+    private let refreshControl = UIRefreshControl()
+
     init(viewModel: GalleryViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
@@ -85,6 +87,13 @@ final class GalleryViewController: UIViewController {
     private func setupCollectionView() {
         view.addSubview(collectionView)
 
+        collectionView.refreshControl = refreshControl
+        refreshControl.addAction(UIAction { [weak self] _ in
+            Task {
+                await self?.viewModel.refreshPhotos()
+            }
+        }, for: .valueChanged)
+
         collectionView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
@@ -120,8 +129,8 @@ final class GalleryViewController: UIViewController {
     private func showEmpty() {
         isLoadingSkeleton = false
         collectionView.reloadData()
-
         emptyStateLabel.isHidden = false
+        refreshControl.endRefreshing()
     }
 
     private func showLoading() {
@@ -135,6 +144,7 @@ final class GalleryViewController: UIViewController {
         photos = content
         collectionView.reloadData()
         emptyStateLabel.isHidden = true
+        refreshControl.endRefreshing()
     }
 
     private func showLoadingMore() {
@@ -146,6 +156,7 @@ final class GalleryViewController: UIViewController {
         isLoadingSkeleton = false
         collectionView.reloadData()
         emptyStateLabel.isHidden = true
+        refreshControl.endRefreshing()
 
         guard presentedViewController == nil else { return }
 

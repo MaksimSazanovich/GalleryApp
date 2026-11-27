@@ -15,7 +15,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
         guard let scene = (scene as? UIWindowScene) else { return }
         let window = UIWindow(windowScene: scene)
-        let navigationController = UINavigationController(rootViewController: ViewController())
+
+        let networkService: NetworkServiceProtocol = NetworkService()
+        let unsplashService: UnsplashServiceProtocol = UnsplashService(networkService: networkService)
+        let viewModel = GalleryViewModel(unsplashService: unsplashService)
+        let navigationController = UINavigationController(rootViewController: GalleryViewController(viewModel: viewModel))
 
         window.rootViewController = navigationController
         self.window = window

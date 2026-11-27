@@ -18,6 +18,8 @@ final class GalleryViewModel {
 
     @Published private(set) var state: GalleryState = .idle
 
+    var onRoute: ((Screen) -> Void)?
+
     init(unsplashService: UnsplashServiceProtocol) {
         self.unsplashService = unsplashService
     }
@@ -61,5 +63,9 @@ final class GalleryViewModel {
         Task {
             await loadPhotos()
         }
+    }
+
+    func didSelectPhoto(at index: Int) {
+        onRoute?(.detail(photos: photos, index: index))
     }
 }

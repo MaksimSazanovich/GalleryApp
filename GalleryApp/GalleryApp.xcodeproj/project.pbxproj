@@ -34,9 +34,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				App/Info.plist,
-				Core/Config/Secrets.xcconfig,
-				Core/Models/.gitkeep,
-				Core/Networking/.gitkeep,
 				Features/Detail/.gitkeep,
 				Features/Favourites/.gitkeep,
 			);

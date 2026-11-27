@@ -17,6 +17,27 @@ enum NetworkError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
+        case .transportError(let error):
+            if let urlError = error as? URLError, urlError.code == .notConnectedToInternet {
+                return "No internet connection. Please check your network and try again."
+            }
+            return "Oops! Something went wrong while loading photos. Please try again."
+        case .httpError(let statusCode):
+            switch statusCode {
+            case 403, 429:
+                return "Too many requests right now. Please wait a moment and try again."
+            case 500...599:
+                return "The server is temporarily unavailable. Please try again later."
+            default:
+                return "Oops! Something went wrong while loading photos. Please try again."
+            }
+        case .missingAPIKey, .invalidURL, .invalidResponse, .decodingError:
+            return "Oops! Something went wrong while loading photos. Please try again."
+        }
+    }
+
+    var debugDescription: String? {
+        switch self {
         case .missingAPIKey:
             return "Unsplash API key is missing. Check your Secrets.xcconfig configuration."
         case .invalidURL:

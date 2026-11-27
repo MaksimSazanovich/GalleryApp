@@ -20,6 +20,7 @@ final class GalleryViewController: UIViewController {
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout())
         collectionView.backgroundColor = .clear
         collectionView.dataSource = self
+        collectionView.delegate = self
         collectionView.register(
             PhotoCell.self,
             forCellWithReuseIdentifier: PhotoCell.reuseIdentifier
@@ -109,6 +110,8 @@ final class GalleryViewController: UIViewController {
             showLoading()
         case let .loaded(photos):
             showContent(content: photos)
+        case .loadingMore:
+            showLoadingMore()
         case let .failed(error):
             showFailed(error: error)
         }
@@ -182,6 +185,17 @@ extension GalleryViewController: UICollectionViewDataSource {
         }
 
         return cell
+    }
+}
+
+// MARK: UICollectionViewDelegate
+
+extension GalleryViewController: UICollectionViewDelegate {
+    func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {
+        guard !isLoadingSkeleton, indexPath.item >= photos.count - 5 else { return }
+        Task {
+            await viewModel.loadPhotos()
+        }
     }
 }
 

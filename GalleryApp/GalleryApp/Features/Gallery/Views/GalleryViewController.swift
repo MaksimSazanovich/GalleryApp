@@ -11,8 +11,10 @@ import UIKit
 
 final class GalleryViewController: UIViewController {
     private let viewModel: GalleryViewModel
-
     private var cancellables: Set<AnyCancellable> = []
+
+    private var photos: [Photo] = []
+    private var isLoadingSkeleton = false
 
     private lazy var collectionView: UICollectionView = {
         let collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout())
@@ -24,6 +26,17 @@ final class GalleryViewController: UIViewController {
         )
 
         return collectionView
+    }()
+
+    private let emptyStateLabel: UILabel = {
+        let label = UILabel()
+
+        label.text = "Oops! No images found 😕"
+        label.font = .preferredFont(forTextStyle: .title2)
+        label.textAlignment = .center
+        label.isHidden = true
+
+        return label
     }()
 
     init(viewModel: GalleryViewModel) {
@@ -42,6 +55,7 @@ final class GalleryViewController: UIViewController {
 
         setupTitle()
         setupCollectionView()
+        setupEmptyStateLabel()
 
         bindViewModel()
 
@@ -51,13 +65,16 @@ final class GalleryViewController: UIViewController {
     }
 
     private func bindViewModel() {
-        viewModel.$photos
+
+        viewModel.$state
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
-                self?.collectionView.reloadData()
+            .sink { [weak self] state in
+                self?.render(state: state)
             }
             .store(in: &cancellables)
     }
+
+    // MARK: Setup
 
     private func setupTitle() {
         navigationController?.navigationBar.prefersLargeTitles = true
@@ -71,13 +88,84 @@ final class GalleryViewController: UIViewController {
             make.edges.equalToSuperview()
         }
     }
+
+    private func setupEmptyStateLabel() {
+        view.addSubview(emptyStateLabel)
+
+        emptyStateLabel.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+    }
+
+    // MARK: States
+
+    private func render(state: GalleryState) {
+        switch state {
+        case .idle:
+            break
+        case .empty:
+            showEmpty()
+        case .loading:
+            showLoading()
+        case let .loaded(photos):
+            showContent(content: photos)
+        case let .failed(error):
+            showFailed(error: error)
+        }
+    }
+
+    private func showEmpty() {
+        isLoadingSkeleton = false
+        collectionView.reloadData()
+
+        emptyStateLabel.isHidden = false
+    }
+
+    private func showLoading() {
+        isLoadingSkeleton = true
+        collectionView.reloadData()
+        emptyStateLabel.isHidden = true
+    }
+
+    private func showContent(content: [Photo]) {
+        isLoadingSkeleton = false
+        photos = content
+        collectionView.reloadData()
+        emptyStateLabel.isHidden = true
+    }
+
+    private func showLoadingMore() {
+        isLoadingSkeleton = false
+        emptyStateLabel.isHidden = true
+    }
+
+    private func showFailed(error: Error) {
+        isLoadingSkeleton = false
+        collectionView.reloadData()
+        emptyStateLabel.isHidden = true
+
+        guard presentedViewController == nil else { return }
+
+        let alertController = UIAlertController(
+            title: "Unable to Load Photos",
+            message: error.localizedDescription,
+            preferredStyle: .alert
+        )
+
+        alertController.addAction(UIAlertAction(title: "Retry", style: .default) { [weak self] _ in
+            self?.viewModel.onRetry()
+        })
+        alertController.addAction(UIAlertAction(title: "Cancel", style: .cancel))
+
+        self.present(alertController, animated: true)
+    }
 }
 
-// MARK: DataSource
+// MARK: UICollectionViewDataSource
 
 extension GalleryViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-        viewModel.photos.count
+        isLoadingSkeleton ? 18 : photos.count
     }
 
     func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
@@ -87,7 +175,12 @@ extension GalleryViewController: UICollectionViewDataSource {
         ) as? PhotoCell else {
             return UICollectionViewCell()
         }
-        cell.configure(model: viewModel.photos[indexPath.item])
+        if isLoadingSkeleton {
+            cell.showSkeleton()
+        } else {
+            cell.configure(model: photos[indexPath.item])
+        }
+
         return cell
     }
 }

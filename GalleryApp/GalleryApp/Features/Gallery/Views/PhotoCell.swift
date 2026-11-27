@@ -23,6 +23,8 @@ final class PhotoCell: UICollectionViewCell {
         return imageView
     }()
 
+    private let shimmerView = ShimmerView()
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .secondarySystemBackground
@@ -38,10 +40,15 @@ final class PhotoCell: UICollectionViewCell {
     private func setupUI() {
         contentView.clipsToBounds = true
 
+        contentView.addSubview(shimmerView)
         contentView.addSubview(imageView)
     }
 
     private func setupLayout() {
+        shimmerView.snp.makeConstraints { make in
+            make.edges.equalToSuperview()
+        }
+
         imageView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
         }
@@ -50,13 +57,25 @@ final class PhotoCell: UICollectionViewCell {
     func configure(model: Photo) {
         self.model = model
 
-        imageView.kf.setImage(with: model.thumbURL, options: [.transition(.fade(0.2))])
+        shimmerView.startAnimating()
+        imageView.kf.setImage(
+            with: model.thumbURL,
+            options: [.transition(.fade(0.2))]
+        ) { [weak self] _ in
+            self?.shimmerView.stopAnimating()
+        }
     }
 
     override func prepareForReuse() {
         super.prepareForReuse()
 
+        shimmerView.stopAnimating()
         imageView.kf.cancelDownloadTask()
         imageView.image = nil
+    }
+
+    func showSkeleton() {
+        imageView.image = nil
+        shimmerView.startAnimating()
     }
 }

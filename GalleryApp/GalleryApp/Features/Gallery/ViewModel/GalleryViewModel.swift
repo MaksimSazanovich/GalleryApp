@@ -5,11 +5,14 @@
 //  Created by Maksim Sazanovich
 //
 
+import Combine
 import Foundation
 
+@MainActor
 final class GalleryViewModel {
     private var unsplashService: UnsplashServiceProtocol
-    private var photos: [Photo] = []
+
+    @Published private(set) var photos: [Photo] = []
     private var currentPage: Int = 1
     private var photosPerPage = 30
 
@@ -21,7 +24,6 @@ final class GalleryViewModel {
         do {
             let page = try await unsplashService.fetchPhotos(page: currentPage, perPage: photosPerPage)
             photos += page
-            print(photos)
         } catch {
             print(error.localizedDescription)
         }

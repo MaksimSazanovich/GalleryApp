@@ -40,8 +40,6 @@
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				App/Info.plist,
-				Features/Detail/.gitkeep,
-				Features/Favourites/.gitkeep,
 			);
 			target = B545373630B8AFBA009EE6EC /* GalleryApp */;
 		};

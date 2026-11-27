@@ -6,6 +6,11 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B55CB28E30B99CF300476A57 /* SnapKit in Frameworks */ = {isa = PBXBuildFile; productRef = B55CB28D30B99CF300476A57 /* SnapKit */; };
+		B55CB29130B9A3D900476A57 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = B55CB29030B9A3D900476A57 /* Kingfisher */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		B545375130B8AFBE009EE6EC /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -68,6 +73,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B55CB29130B9A3D900476A57 /* Kingfisher in Frameworks */,
+				B55CB28E30B99CF300476A57 /* SnapKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -129,6 +136,8 @@
 			);
 			name = GalleryApp;
 			packageProductDependencies = (
+				B55CB28D30B99CF300476A57 /* SnapKit */,
+				B55CB29030B9A3D900476A57 /* Kingfisher */,
 			);
 			productName = GalleryApp;
 			productReference = B545373730B8AFBA009EE6EC /* GalleryApp.app */;
@@ -212,6 +221,10 @@
 			);
 			mainGroup = B545372E30B8AFBA009EE6EC;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B55CB28C30B99CF300476A57 /* XCRemoteSwiftPackageReference "SnapKit" */,
+				B55CB28F30B9A3D900476A57 /* XCRemoteSwiftPackageReference "kingfisher" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = B545373830B8AFBA009EE6EC /* Products */;
 			projectDirPath = "";
@@ -601,6 +614,38 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B55CB28C30B99CF300476A57 /* XCRemoteSwiftPackageReference "SnapKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/SnapKit/SnapKit";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 6.0.0;
+			};
+		};
+		B55CB28F30B9A3D900476A57 /* XCRemoteSwiftPackageReference "kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/kingfisher";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 8.16.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B55CB28D30B99CF300476A57 /* SnapKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B55CB28C30B99CF300476A57 /* XCRemoteSwiftPackageReference "SnapKit" */;
+			productName = SnapKit;
+		};
+		B55CB29030B9A3D900476A57 /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B55CB28F30B9A3D900476A57 /* XCRemoteSwiftPackageReference "kingfisher" */;
+			productName = Kingfisher;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = B545372F30B8AFBA009EE6EC /* Project object */;
 }

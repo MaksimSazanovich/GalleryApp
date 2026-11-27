@@ -11,18 +11,24 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
 
+    private let screenFactory: ScreenFactoryProtocol = ScreenFactory()
+    private var appCoordinator: AppCoordinator?
+
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
 
         guard let scene = (scene as? UIWindowScene) else { return }
         let window = UIWindow(windowScene: scene)
-
-        let networkService: NetworkServiceProtocol = NetworkService()
-        let unsplashService: UnsplashServiceProtocol = UnsplashService(networkService: networkService)
-        let viewModel = GalleryViewModel(unsplashService: unsplashService)
-        let navigationController = UINavigationController(rootViewController: GalleryViewController(viewModel: viewModel))
-
-        window.rootViewController = navigationController
         self.window = window
+
+        let tabBarController = UITabBarController()
+
+        appCoordinator = AppCoordinator(
+            window: window,
+            tabBarController: tabBarController,
+            screenFactory: screenFactory
+        )
+        appCoordinator?.start()
+
         window.makeKeyAndVisible()
     }
 

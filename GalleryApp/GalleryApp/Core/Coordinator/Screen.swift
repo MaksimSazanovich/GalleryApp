@@ -10,5 +10,5 @@ import Foundation
 enum Screen {
     case gallery
     case detail(photos: [Photo], index: Int)
-    case favorites
+    case favourites
 }

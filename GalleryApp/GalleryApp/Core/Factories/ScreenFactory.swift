@@ -19,11 +19,13 @@ final class ScreenFactory: ScreenFactoryProtocol {
         return GalleryViewController(viewModel: viewModel)
     }
 
-    func makeDetailScreen() -> DetailViewController {
-        return DetailViewController()
+    func makeDetailScreen(photos: [Photo], index: Int) -> DetailViewController {
+        let viewModel = DetailViewModel(photos: photos, index: index)
+
+        return DetailViewController(viewModel: viewModel)
     }
 
-    func makeFavoritesScreen() -> FavoritesViewController {
-        return FavoritesViewController()
+    func makeFavouritesScreen() -> FavouritesViewController {
+        return FavouritesViewController()
     }
 }

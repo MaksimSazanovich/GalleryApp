@@ -68,8 +68,10 @@ final class UnsplashServiceTests: XCTestCase {
             shortDescription: "Mountain",
             urls: PhotoURLsDTO(
                 regular: "https://example.com/regular.jpg",
-                thumb: "https://example.com/thumb.jpg"
-            )
+                thumb: "https://example.com/thumb.jpg",
+            ),
+            width: 4000,
+            height: 3000
         )
         mockNetwork.result = .success([dto])
 

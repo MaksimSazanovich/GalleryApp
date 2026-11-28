@@ -23,6 +23,17 @@ final class PhotoCell: UICollectionViewCell {
 
     private let shimmerView = ShimmerView()
 
+    private let heartView: UIImageView = {
+        let imageView = UIImageView()
+
+        imageView.contentMode = .scaleAspectFit
+        imageView.image = UIImage(systemName: "heart.fill")
+        imageView.tintColor = .white
+        imageView.isHidden = true
+
+        return imageView
+    }()
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .secondarySystemBackground
@@ -40,6 +51,7 @@ final class PhotoCell: UICollectionViewCell {
 
         contentView.addSubview(shimmerView)
         contentView.addSubview(imageView)
+        contentView.addSubview(heartView)
     }
 
     private func setupLayout() {
@@ -49,6 +61,11 @@ final class PhotoCell: UICollectionViewCell {
 
         imageView.snp.makeConstraints { make in
             make.edges.equalToSuperview()
+        }
+
+        heartView.snp.makeConstraints { make in
+            make.bottom.leading.equalToSuperview().inset(3)
+            make.width.height.equalTo(15)
         }
     }
 
@@ -60,6 +77,7 @@ final class PhotoCell: UICollectionViewCell {
         ) { [weak self] _ in
             self?.shimmerView.stopAnimating()
         }
+        heartView.isHidden = !model.isFavourite
     }
 
     override func prepareForReuse() {
@@ -68,10 +86,12 @@ final class PhotoCell: UICollectionViewCell {
         shimmerView.stopAnimating()
         imageView.kf.cancelDownloadTask()
         imageView.image = nil
+        heartView.isHidden = true
     }
 
     func showSkeleton() {
         imageView.image = nil
+        heartView.isHidden = true
         shimmerView.startAnimating()
     }
 }

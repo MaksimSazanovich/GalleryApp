@@ -31,3 +31,20 @@ extension FavouritePhoto {
 extension FavouritePhoto : Identifiable {
 
 }
+
+extension FavouritePhoto {
+    func toDomain() -> Photo? {
+        guard let id, let title else { return nil }
+
+        return Photo(
+            id: id,
+            title: title,
+            description: photoDescription,
+            thumbURL: thumbURL,
+            imageURL: imageURL,
+            width: width,
+            height: height,
+            isFavourite: true
+        )
+    }
+}

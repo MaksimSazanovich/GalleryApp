@@ -10,18 +10,39 @@ import Foundation
 
 @MainActor
 final class GalleryViewModel {
-    private var unsplashService: UnsplashServiceProtocol
+    private let unsplashService: UnsplashServiceProtocol
+    private let favouritesRepository: FavouritesRepositoryProtocol
 
     private var photos: [Photo] = []
     private var currentPage: Int = 1
     private var photosPerPage = 30
 
+    private var favouriteIDs: Set<String> = []
+    private var cancellables: Set<AnyCancellable> = []
+
     @Published private(set) var state: GalleryState = .idle
 
     var onRoute: ((Screen) -> Void)?
 
-    init(unsplashService: UnsplashServiceProtocol) {
+    init(
+        unsplashService: UnsplashServiceProtocol,
+        favouritesRepository: FavouritesRepositoryProtocol
+    ) {
         self.unsplashService = unsplashService
+        self.favouritesRepository = favouritesRepository
+
+        bindRepository()
+    }
+
+    private func bindRepository() {
+        favouritesRepository.publisher
+            .sink { [weak self] favourites in
+                guard let self else { return }
+                let ids = Set(favourites.map(\.id))
+                self.favouriteIDs = ids
+                self.applyFavourites(ids: ids)
+            }
+            .store(in: &cancellables)
     }
 
     func loadPhotos() async {
@@ -37,7 +58,14 @@ final class GalleryViewModel {
         do {
             let page = try await unsplashService.fetchPhotos(page: targetPage, perPage: photosPerPage)
             let containedIDs = photos.map { $0.id }
-            let uniquePagePhotos = page.filter { !containedIDs.contains($0.id) }
+            var uniquePagePhotos = page.filter { !containedIDs.contains($0.id) }
+
+            uniquePagePhotos = uniquePagePhotos.map { photo in
+                var updatedPhoto = photo
+                updatedPhoto.isFavourite = favouriteIDs.contains(photo.id)
+                return updatedPhoto
+            }
+
             photos.append(contentsOf: uniquePagePhotos)
             currentPage = targetPage
 
@@ -67,5 +95,17 @@ final class GalleryViewModel {
 
     func didSelectPhoto(at index: Int) {
         onRoute?(.detail(photos: photos, index: index))
+    }
+
+    func applyFavourites(ids: Set<String>) {
+        guard !photos.isEmpty else { return }
+
+        photos = photos.map { photo in
+            var updatedPhoto = photo
+            updatedPhoto.isFavourite = ids.contains(photo.id)
+            return updatedPhoto
+        }
+
+        state = .loaded(photos)
     }
 }

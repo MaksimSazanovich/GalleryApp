@@ -9,10 +9,32 @@ import UIKit
 
 @MainActor
 final class ScreenFactory: ScreenFactoryProtocol {
+
+    private let networkService: NetworkServiceProtocol
+    private let unsplashService: UnsplashServiceProtocol
+    private let coreDataStack: CoreDataStack
+
+    private let favouritesRepository: FavouritesRepository
+
+    init(
+        networkService: NetworkServiceProtocol = NetworkService(),
+        unsplashService: UnsplashServiceProtocol? = nil,
+        coreDataStack: CoreDataStack = CoreDataStack(),
+        favouritesRepository: FavouritesRepository? = nil
+    ) {
+        self.networkService = networkService
+        self.unsplashService = unsplashService ?? UnsplashService(networkService: networkService)
+        self.coreDataStack = coreDataStack
+
+        self.favouritesRepository = favouritesRepository
+        ?? FavouritesRepository(viewContext: coreDataStack.viewContext)
+    }
+
     func makeGalleryScreen(onRoute: @escaping (Screen) -> Void) -> GalleryViewController {
-        let networkService: NetworkServiceProtocol = NetworkService()
-        let unsplashService: UnsplashServiceProtocol = UnsplashService(networkService: networkService)
-        let viewModel = GalleryViewModel(unsplashService: unsplashService)
+        let viewModel = GalleryViewModel(
+            unsplashService: unsplashService,
+            favouritesRepository: favouritesRepository
+        )
 
         viewModel.onRoute = onRoute
 
@@ -20,12 +42,17 @@ final class ScreenFactory: ScreenFactoryProtocol {
     }
 
     func makeDetailScreen(photos: [Photo], index: Int) -> DetailViewController {
-        let viewModel = DetailViewModel(photos: photos, index: index)
+        let viewModel = DetailViewModel(
+            photos: photos,
+            index: index,
+            favouritesRepository: favouritesRepository
+        )
 
         return DetailViewController(viewModel: viewModel)
     }
 
     func makeFavouritesScreen() -> FavouritesViewController {
-        return FavouritesViewController()
+        let viewModel = FavouritesViewModel(repository: favouritesRepository)
+        return FavouritesViewController(viewModel: viewModel)
     }
 }

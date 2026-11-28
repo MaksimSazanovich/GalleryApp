@@ -16,15 +16,11 @@ final class GalleryViewController: UIViewController {
     private var photos: [Photo] = []
     private var isLoadingSkeleton = false
 
-    private lazy var collectionView: UICollectionView = {
-        let collectionView = UICollectionView(frame: .zero, collectionViewLayout: makeLayout())
-        collectionView.backgroundColor = .clear
+    private lazy var collectionView: PhotoGridCollectionView = {
+        let collectionView = PhotoGridCollectionView()
+
         collectionView.dataSource = self
         collectionView.delegate = self
-        collectionView.register(
-            PhotoCell.self,
-            forCellWithReuseIdentifier: PhotoCell.reuseIdentifier
-        )
 
         return collectionView
     }()
@@ -213,39 +209,5 @@ extension GalleryViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard !isLoadingSkeleton else { return }
         viewModel.didSelectPhoto(at: indexPath.item)
-    }
-}
-
-// MARK: Layout
-
-extension GalleryViewController {
-    private func makeLayout() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout { _, environment in
-            let isLandscape = environment.traitCollection.verticalSizeClass == .compact
-            let columns = isLandscape ? 5 : 3
-            let spacing: CGFloat = 2
-
-            let itemSize = NSCollectionLayoutSize(
-                widthDimension: .fractionalWidth(1.0 / CGFloat(columns)),
-                heightDimension: .fractionalHeight(1.0)
-            )
-            let item = NSCollectionLayoutItem(layoutSize: itemSize)
-
-            let groupSize = NSCollectionLayoutSize(
-                widthDimension: .fractionalWidth(1.0),
-                heightDimension: .fractionalWidth(1.0 / CGFloat(columns))
-            )
-            let group = NSCollectionLayoutGroup.horizontal(
-                layoutSize: groupSize,
-                repeatingSubitem: item,
-                count: columns
-            )
-            group.interItemSpacing = .fixed(spacing)
-
-            let section = NSCollectionLayoutSection(group: group)
-            section.interGroupSpacing = spacing
-            section.contentInsetsReference = .safeArea
-            return section
-        }
     }
 }

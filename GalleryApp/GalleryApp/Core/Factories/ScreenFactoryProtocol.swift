@@ -8,5 +8,5 @@
 protocol ScreenFactoryProtocol {
     func makeGalleryScreen(onRoute: @escaping (Screen) -> Void) -> GalleryViewController
     func makeDetailScreen(photos: [Photo], index: Int) -> DetailViewController
-    func makeFavouritesScreen() -> FavouritesViewController
+    func makeFavouritesScreen(onRoute: @escaping (Screen) -> Void) -> FavouritesViewController
 }

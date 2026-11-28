@@ -31,6 +31,7 @@ final class GalleryViewController: UIViewController {
         label.text = "Oops! No images found 😕"
         label.font = .preferredFont(forTextStyle: .title2)
         label.textAlignment = .center
+        label.numberOfLines = 0
         label.isHidden = true
 
         return label
@@ -99,7 +100,7 @@ final class GalleryViewController: UIViewController {
         view.addSubview(emptyStateLabel)
 
         emptyStateLabel.snp.makeConstraints { make in
-            make.edges.equalToSuperview()
+            make.edges.equalToSuperview().inset(16)
         }
     }
 

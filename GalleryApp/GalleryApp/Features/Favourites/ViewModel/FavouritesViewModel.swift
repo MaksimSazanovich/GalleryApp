@@ -5,22 +5,53 @@
 //  Created by Maksim Sazanovich
 //
 
+import Combine
 import Foundation
+
 final class FavouritesViewModel {
-    private let repository: FavouritesRepositoryProtocol
+    private let favouritesRepository: FavouritesRepositoryProtocol
 
-    private var photos: [Photo] = []
+    private(set) var photos: [Photo] = []
+    private var cancellables: Set<AnyCancellable> = []
 
-    init(repository: FavouritesRepositoryProtocol) {
-        self.repository = repository
+    @Published private(set) var state: FavouritesState = .idle
+    var onRoute: ((Screen) -> Void)?
+
+    init(favouritesRepository: FavouritesRepositoryProtocol) {
+        self.favouritesRepository = favouritesRepository
+
+        bindRepository()
+    }
+
+    private func bindRepository() {
+        favouritesRepository.publisher
+            .sink { [weak self] favourites in
+                guard let self else { return }
+                photos = favourites
+                state = favourites.isEmpty ? .empty : .loaded
+            }
+            .store(in: &cancellables)
     }
 
     func loadPhotos() {
         do {
-            photos = try repository.load()
-        } catch {
+            photos = try favouritesRepository.load()
 
+            if photos.isEmpty {
+                state = .empty
+            } else {
+                state = .loaded
+            }
+        } catch {
+            state = .failed(error)
         }
-        print(photos)
+    }
+
+    func didSelectPhoto(at index: Int) {
+        onRoute?(.detail(photos: photos, index: index))
+    }
+
+    func onRetry() {
+        loadPhotos()
     }
 }

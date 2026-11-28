@@ -6,6 +6,7 @@
 //
 
 import Combine
+internal import Foundation
 
 @MainActor
 final class DetailViewModel {
@@ -38,7 +39,9 @@ final class DetailViewModel {
                 try favouritesRepository.remove(id: currentPhoto.id)
             }
         } catch {
-
+            currentPhoto.isFavourite.toggle()
+            photos[index] = currentPhoto
+            print(error.localizedDescription)
         }
     }
 }

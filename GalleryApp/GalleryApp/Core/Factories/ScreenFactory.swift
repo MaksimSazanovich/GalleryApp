@@ -51,8 +51,11 @@ final class ScreenFactory: ScreenFactoryProtocol {
         return DetailViewController(viewModel: viewModel)
     }
 
-    func makeFavouritesScreen() -> FavouritesViewController {
-        let viewModel = FavouritesViewModel(repository: favouritesRepository)
+    func makeFavouritesScreen(onRoute: @escaping (Screen) -> Void) -> FavouritesViewController {
+        let viewModel = FavouritesViewModel(favouritesRepository: favouritesRepository)
+
+        viewModel.onRoute = onRoute
+
         return FavouritesViewController(viewModel: viewModel)
     }
 }

@@ -49,7 +49,9 @@ final class AppCoordinator: AppCoordinatorProtocol {
     private func setupFavouritesNavigationController() {
         favouritesNavigationController = UINavigationController()
         guard let favouritesNavigationController = favouritesNavigationController else { return }
-        let favouritesScreen = screenFactory.makeFavouritesScreen()
+        let favouritesScreen = screenFactory.makeFavouritesScreen { [weak self] screen in
+            self?.handleRoute(screen, in: favouritesNavigationController)
+        }
         favouritesNavigationController.setViewControllers([favouritesScreen], animated: false)
         favouritesNavigationController.tabBarItem = UITabBarItem(
             title: "Favourites",

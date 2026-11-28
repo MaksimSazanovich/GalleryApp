@@ -12,8 +12,6 @@ import UIKit
 final class PhotoCell: UICollectionViewCell {
     static let reuseIdentifier: String = "PhotoCell"
 
-    private var model: Photo?
-
     private let imageView: UIImageView = {
         let imageView = UIImageView()
 
@@ -55,8 +53,6 @@ final class PhotoCell: UICollectionViewCell {
     }
 
     func configure(model: Photo) {
-        self.model = model
-
         shimmerView.startAnimating()
         imageView.kf.setImage(
             with: model.thumbURL,

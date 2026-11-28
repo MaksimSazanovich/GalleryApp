@@ -13,7 +13,7 @@ final class AppCoordinator: AppCoordinatorProtocol {
     private let screenFactory: ScreenFactoryProtocol
 
     private var galleryNavigationController: UINavigationController?
-    private var favoritesNavigationController: UINavigationController?
+    private var favouritesNavigationController: UINavigationController?
 
     init(window: UIWindow, tabBarController: UITabBarController, screenFactory: ScreenFactoryProtocol) {
         self.window = window
@@ -23,12 +23,12 @@ final class AppCoordinator: AppCoordinatorProtocol {
 
     func start() {
         setupGalleryNavigationController()
-        setupFavoritesNavigationController()
+        setupFavouritesNavigationController()
 
         guard let galleryNavigationController = galleryNavigationController,
-        let favoritesNavigationController = favoritesNavigationController else { return }
+        let favouritesNavigationController = favouritesNavigationController else { return }
 
-        tabBarController.viewControllers = [galleryNavigationController, favoritesNavigationController]
+        tabBarController.viewControllers = [galleryNavigationController, favouritesNavigationController]
         window.rootViewController = tabBarController
     }
 
@@ -46,13 +46,13 @@ final class AppCoordinator: AppCoordinatorProtocol {
         )
     }
 
-    private func setupFavoritesNavigationController() {
-        favoritesNavigationController = UINavigationController()
-        guard let favoritesNavigationController = favoritesNavigationController else { return }
-        let favoritesScreen = screenFactory.makeFavoritesScreen()
-        favoritesNavigationController.setViewControllers([favoritesScreen], animated: false)
-        favoritesNavigationController.tabBarItem = UITabBarItem(
-            title: "Favorites",
+    private func setupFavouritesNavigationController() {
+        favouritesNavigationController = UINavigationController()
+        guard let favouritesNavigationController = favouritesNavigationController else { return }
+        let favouritesScreen = screenFactory.makeFavouritesScreen()
+        favouritesNavigationController.setViewControllers([favouritesScreen], animated: false)
+        favouritesNavigationController.tabBarItem = UITabBarItem(
+            title: "Favourites",
             image: UIImage(systemName: "heart"),
             tag: 1
         )
@@ -61,9 +61,9 @@ final class AppCoordinator: AppCoordinatorProtocol {
     private func handleRoute(_ screen: Screen, in navigationController: UINavigationController) {
         switch screen {
         case let .detail(photos, index):
-            let screen = screenFactory.makeDetailScreen()
+            let screen = screenFactory.makeDetailScreen(photos: photos, index: index)
             navigationController.pushViewController(screen, animated: true)
-        case .gallery, .favorites:
+        case .gallery, .favourites:
             break
         }
     }

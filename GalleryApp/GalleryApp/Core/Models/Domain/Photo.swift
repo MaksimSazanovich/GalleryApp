@@ -13,4 +13,7 @@ struct Photo: Identifiable, Equatable {
     let description: String?
     let thumbURL: URL?
     let imageURL: URL?
+    let width: CGFloat
+    let height: CGFloat
+    var isFavourite: Bool = false
 }

@@ -189,6 +189,7 @@ extension GalleryViewController: UICollectionViewDataSource {
         ) as? PhotoCell else {
             return UICollectionViewCell()
         }
+
         if isLoadingSkeleton {
             cell.showSkeleton()
         } else {
@@ -207,6 +208,11 @@ extension GalleryViewController: UICollectionViewDelegate {
         Task {
             await viewModel.loadPhotos()
         }
+    }
+
+    func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
+        guard !isLoadingSkeleton else { return }
+        viewModel.didSelectPhoto(at: indexPath.item)
     }
 }
 

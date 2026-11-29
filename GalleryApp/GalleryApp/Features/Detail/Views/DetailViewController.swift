@@ -152,6 +152,7 @@ extension DetailViewController: UICollectionViewDelegateFlowLayout {
         let currentIndex = viewModel.index
         coordinator.animate(alongsideTransition: { _ in
             self.collectionView.collectionViewLayout.invalidateLayout()
+            self.collectionView.layoutIfNeeded()
             let indexPath = IndexPath(item: currentIndex, section: 0)
             self.collectionView.scrollToItem(
                 at: indexPath,

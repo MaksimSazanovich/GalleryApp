@@ -15,7 +15,7 @@ final class DetailViewController: UIViewController {
     private let viewModel: DetailViewModel
     private var cancellables: Set<AnyCancellable> = []
 
-    private var didScrollToInitialIndex = false
+    private var hasAppeared = false
 
     private let collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -68,13 +68,17 @@ final class DetailViewController: UIViewController {
         bindViewModel()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        hasAppeared = true
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        if !didScrollToInitialIndex, collectionView.bounds.width > 0 {
-            didScrollToInitialIndex = true
-            let indexPath = IndexPath(item: viewModel.index, section: 0)
-            collectionView.scrollToItem(at: indexPath, at: .centeredHorizontally, animated: false)
-        }
+        guard !hasAppeared, collectionView.bounds.width > 0 else { return }
+        collectionView.collectionViewLayout.invalidateLayout()
+        let offsetX = CGFloat(viewModel.index) * collectionView.bounds.width
+        collectionView.setContentOffset(CGPoint(x: offsetX, y: 0), animated: false)
     }
 
     private func setupCollectionView() {

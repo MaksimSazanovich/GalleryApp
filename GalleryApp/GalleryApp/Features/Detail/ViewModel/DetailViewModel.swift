@@ -24,6 +24,7 @@ final class DetailViewModel {
     }
 
     func didMove(to page: Int) {
+        guard photos.indices.contains(page) else { return }
         index = page
         currentPhoto = photos[index]
     }

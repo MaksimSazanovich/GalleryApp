@@ -9,21 +9,21 @@
 import XCTest
 
 final class UnsplashServiceTests: XCTestCase {
-
+    
     func testMakeURLRequestThrowsErrorWhenAPIKeyIsMissing() {
         // Arrange
         let sut = UnsplashService(
             networkService: MockNetworkService(),
             apiKey: nil
         )
-
+        
         // Act
         do {
             _ = try sut.makeURLRequest(
                 path: "/photos",
                 queryItems: []
             )
-
+            
             XCTFail("Expected missingAPIKey error")
         } catch let error as NetworkError {
             // Assert
@@ -32,7 +32,7 @@ final class UnsplashServiceTests: XCTestCase {
             XCTFail("Unexpected error: \(error)")
         }
     }
-
+    
     func testMakeURLRequestBuildsValidURLAndHeaders() throws {
         // Arrange
         let sut = UnsplashService(
@@ -43,10 +43,10 @@ final class UnsplashServiceTests: XCTestCase {
             URLQueryItem(name: "page", value: "1"),
             URLQueryItem(name: "per_page", value: "30")
         ]
-
+        
         // Act
         let request = try sut.makeURLRequest(path: "/photos", queryItems: queryItems)
-
+        
         // Assert
         XCTAssertEqual(request.httpMethod, "GET")
         XCTAssertEqual(request.value(forHTTPHeaderField: "Authorization"), "Client-ID test-api-key")
@@ -57,7 +57,7 @@ final class UnsplashServiceTests: XCTestCase {
         XCTAssertTrue(request.url?.query()?.contains("page=1") == true)
         XCTAssertTrue(request.url?.query()?.contains("per_page=30") == true)
     }
-
+    
     func testFetchPhotosMapsDTOToDomain() async throws {
         // Arrange
         let mockNetwork = MockNetworkService()
@@ -74,12 +74,12 @@ final class UnsplashServiceTests: XCTestCase {
             height: 3000
         )
         mockNetwork.result = .success([dto])
-
+        
         let sut = UnsplashService(networkService: mockNetwork, apiKey: "test-api-key")
-
+        
         // Act
         let photos = try await sut.fetchPhotos(page: 2, perPage: 15)
-
+        
         // Assert
         XCTAssertEqual(photos.count, 1)
         XCTAssertEqual(photos.first?.id, "abc123")
@@ -90,28 +90,28 @@ final class UnsplashServiceTests: XCTestCase {
         XCTAssertTrue(mockNetwork.lastRequest?.url?.query()?.contains("page=2") == true)
         XCTAssertTrue(mockNetwork.lastRequest?.url?.query()?.contains("per_page=15") == true)
     }
-
+    
     func testFetchPhotosUsesDefaultPerPage30() async throws {
         // Arrange
         let mockNetwork = MockNetworkService()
         mockNetwork.result = .success([PhotoDTO]())
-
+        
         let sut = UnsplashService(networkService: mockNetwork, apiKey: "test-api-key")
-
+        
         // Act
         _ = try await sut.fetchPhotos(page: 1)
-
+        
         // Assert
         XCTAssertTrue(mockNetwork.lastRequest?.url?.query()?.contains("per_page=30") == true)
     }
-
+    
     func testFetchPhotosPropagatesNetworkError() async {
         // Arrange
         let mockNetwork = MockNetworkService()
         mockNetwork.result = .failure(NetworkError.httpError(statusCode: 401))
-
+        
         let sut = UnsplashService(networkService: mockNetwork, apiKey: "test-api-key")
-
+        
         // Act & Assert
         do {
             _ = try await sut.fetchPhotos(page: 1, perPage: 30)

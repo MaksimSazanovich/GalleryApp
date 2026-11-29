@@ -48,6 +48,7 @@ final class FavouritesViewModel {
     }
 
     func didSelectPhoto(at index: Int) {
+        guard photos.indices.contains(index) else { return }
         onRoute?(.detail(photos: photos, index: index))
     }
 
@@ -56,6 +57,7 @@ final class FavouritesViewModel {
     }
 
     func removeFavourite(at index: Int) {
+        guard photos.indices.contains(index) else { return }
         var currentPhoto = photos[index]
         currentPhoto.isFavourite = false
 

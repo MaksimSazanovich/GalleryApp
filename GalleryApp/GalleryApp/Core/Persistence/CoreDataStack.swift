@@ -17,7 +17,7 @@ final class CoreDataStack {
 
         if inMemory {
             let description = NSPersistentStoreDescription()
-            description.type = NSInMemoryStoreType
+            description.url = URL(fileURLWithPath: "/dev/null")
             persistentContainer.persistentStoreDescriptions = [description]
         }
 

@@ -23,16 +23,57 @@ class FavouritesViewController: UIViewController {
         return collectionView
     }()
 
-    private let emptyStateLabel: UILabel = {
-        let label = UILabel()
+    private lazy var emptyStateStack: UIStackView = {
 
-        label.text = "There are no photos\n in your favorites yet"
-        label.font = .preferredFont(forTextStyle: .title2)
-        label.textAlignment = .center
-        label.numberOfLines = 0
-        label.isHidden = true
+        let imageView: UIImageView = {
+            let imageView = UIImageView()
 
-        return label
+            imageView.contentMode = .scaleAspectFit
+            imageView.image = UIImage(systemName: "heart")
+            imageView.tintColor = .secondaryLabel
+
+            return imageView
+        }()
+
+        imageView.snp.makeConstraints { make in
+            make.width.height.equalTo(54)
+        }
+
+        let title: UILabel = {
+            let label = UILabel()
+
+            label.text = "No Favourites Yet"
+            label.font = .systemFont(ofSize: 22, weight: .bold)
+            label.textAlignment = .center
+            label.numberOfLines = 0
+
+            return label
+        }()
+
+        let sublitle: UILabel = {
+            let label = UILabel()
+
+            label.text = "Photos you save will appear here."
+            label.font = .preferredFont(forTextStyle: .body)
+            label.tintColor = .secondaryLabel
+            label.textAlignment = .center
+            label.numberOfLines = 0
+
+            return label
+        }()
+
+        let stack = UIStackView(arrangedSubviews: [
+            imageView,
+            title,
+            sublitle
+        ])
+
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 12
+        stack.isHidden = true
+
+        return stack
     }()
 
     init(viewModel: FavouritesViewModel) {
@@ -50,7 +91,7 @@ class FavouritesViewController: UIViewController {
 
         setupTitle()
         setupCollectionView()
-        setupEmptyStateLabel()
+        setupEmptyStateStack()
 
         bindViewModel()
 
@@ -81,11 +122,12 @@ class FavouritesViewController: UIViewController {
         }
     }
 
-    private func setupEmptyStateLabel() {
-        view.addSubview(emptyStateLabel)
+    private func setupEmptyStateStack() {
+        view.addSubview(emptyStateStack)
 
-        emptyStateLabel.snp.makeConstraints { make in
-            make.edges.equalToSuperview().inset(16)
+        emptyStateStack.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+            make.horizontalEdges.equalToSuperview().inset(24)
         }
     }
 
@@ -106,17 +148,17 @@ class FavouritesViewController: UIViewController {
 
     private func showEmpty() {
         collectionView.reloadData()
-        emptyStateLabel.isHidden = false
+        emptyStateStack.isHidden = false
     }
 
     private func showContent() {
         collectionView.reloadData()
-        emptyStateLabel.isHidden = true
+        emptyStateStack.isHidden = true
     }
 
     private func showFailed(error: Error) {
         collectionView.reloadData()
-        emptyStateLabel.isHidden = true
+        emptyStateStack.isHidden = true
 
         guard presentedViewController == nil else { return }
 

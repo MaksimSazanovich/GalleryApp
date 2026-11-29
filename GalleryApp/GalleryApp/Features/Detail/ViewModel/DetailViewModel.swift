@@ -10,11 +10,11 @@ internal import Foundation
 
 @MainActor
 final class DetailViewModel {
+    private let favouritesRepository: FavouritesRepositoryProtocol
+
     private(set) var photos: [Photo]
     private(set) var index: Int
     @Published private(set) var currentPhoto: Photo
-
-    private let favouritesRepository: FavouritesRepositoryProtocol
 
     init(photos: [Photo], index: Int, favouritesRepository: FavouritesRepositoryProtocol) {
         self.photos = photos

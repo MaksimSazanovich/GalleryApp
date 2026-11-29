@@ -12,10 +12,14 @@ import UIKit
 
 final class DetailViewController: UIViewController {
 
+    // MARK: - Properties
+
     private let viewModel: DetailViewModel
     private var cancellables: Set<AnyCancellable> = []
 
-    private var didScrollToInitialIndex = false
+    private var hasAppeared = false
+
+    // MARK: - UI Elements
 
     private let collectionView: UICollectionView = {
         let layout = UICollectionViewFlowLayout()
@@ -44,6 +48,8 @@ final class DetailViewController: UIViewController {
         action: #selector(onDidTapLike)
     )
 
+    // MARK: - Inits
+
     init(viewModel: DetailViewModel) {
         self.viewModel = viewModel
 
@@ -57,6 +63,8 @@ final class DetailViewController: UIViewController {
         fatalError("init(coder:) has not been implemented")
     }
 
+    // MARK: - Lifecycle
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
@@ -68,14 +76,20 @@ final class DetailViewController: UIViewController {
         bindViewModel()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        hasAppeared = true
+    }
+
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
-        if !didScrollToInitialIndex, collectionView.bounds.width > 0 {
-            didScrollToInitialIndex = true
-            let indexPath = IndexPath(item: viewModel.index, section: 0)
-            collectionView.scrollToItem(at: indexPath, at: .centeredHorizontally, animated: false)
-        }
+        guard !hasAppeared, collectionView.bounds.width > 0 else { return }
+        collectionView.collectionViewLayout.invalidateLayout()
+        let offsetX = CGFloat(viewModel.index) * collectionView.bounds.width
+        collectionView.setContentOffset(CGPoint(x: offsetX, y: 0), animated: false)
     }
+
+    // MARK: - Setup
 
     private func setupCollectionView() {
         view.addSubview(collectionView)
@@ -93,6 +107,8 @@ final class DetailViewController: UIViewController {
         navigationItem.rightBarButtonItem = favouriteButton
     }
 
+    // MARK: - Bindings
+
     private func bindViewModel() {
         viewModel.$currentPhoto
             .receive(on: DispatchQueue.main)
@@ -102,6 +118,8 @@ final class DetailViewController: UIViewController {
             .store(in: &cancellables)
     }
 
+    // MARK: - Actions
+
     @objc private func onDidTapLike() {
         viewModel.didTapFavourite()
     }
@@ -110,6 +128,8 @@ final class DetailViewController: UIViewController {
         favouriteButton.image = UIImage(systemName: isFavourite ? "heart.fill" : "heart")
     }
 }
+
+// MARK: - UICollectionViewDataSource
 
 extension DetailViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -128,6 +148,8 @@ extension DetailViewController: UICollectionViewDataSource {
         return cell
     }
 }
+
+// MARK: - UICollectionViewDelegateFlowLayout
 
 extension DetailViewController: UICollectionViewDelegateFlowLayout {
     func collectionView(

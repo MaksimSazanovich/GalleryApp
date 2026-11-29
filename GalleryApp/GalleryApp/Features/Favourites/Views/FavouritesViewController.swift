@@ -11,8 +11,13 @@ import SnapKit
 import UIKit
 
 class FavouritesViewController: UIViewController {
+
+    // MARK: - Properties
+
     private let viewModel: FavouritesViewModel
     private var cancellables: Set<AnyCancellable> = []
+
+    // MARK: - UI Elements
 
     private lazy var collectionView: PhotoGridCollectionView = {
         let collectionView = PhotoGridCollectionView()
@@ -23,17 +28,60 @@ class FavouritesViewController: UIViewController {
         return collectionView
     }()
 
-    private let emptyStateLabel: UILabel = {
-        let label = UILabel()
+    private let emptyStateStack: UIStackView = {
 
-        label.text = "There are no photos\n in your favorites yet"
-        label.font = .preferredFont(forTextStyle: .title2)
-        label.textAlignment = .center
-        label.numberOfLines = 0
-        label.isHidden = true
+        let imageView: UIImageView = {
+            let imageView = UIImageView()
 
-        return label
+            imageView.contentMode = .scaleAspectFit
+            imageView.image = UIImage(systemName: "heart")
+            imageView.tintColor = .secondaryLabel
+
+            return imageView
+        }()
+
+        imageView.snp.makeConstraints { make in
+            make.width.height.equalTo(54)
+        }
+
+        let title: UILabel = {
+            let label = UILabel()
+
+            label.text = "No Favourites Yet"
+            label.font = .systemFont(ofSize: 22, weight: .bold)
+            label.textAlignment = .center
+            label.numberOfLines = 0
+
+            return label
+        }()
+
+        let sublitle: UILabel = {
+            let label = UILabel()
+
+            label.text = "Photos you save will appear here."
+            label.font = .preferredFont(forTextStyle: .body)
+            label.tintColor = .secondaryLabel
+            label.textAlignment = .center
+            label.numberOfLines = 0
+
+            return label
+        }()
+
+        let stack = UIStackView(arrangedSubviews: [
+            imageView,
+            title,
+            sublitle
+        ])
+
+        stack.axis = .vertical
+        stack.alignment = .center
+        stack.spacing = 12
+        stack.isHidden = true
+
+        return stack
     }()
+
+    // MARK: - Inits
 
     init(viewModel: FavouritesViewModel) {
         self.viewModel = viewModel
@@ -45,28 +93,21 @@ class FavouritesViewController: UIViewController {
         fatalError("init(coder:) has not been implemented")
     }
 
+    // MARK: - Lifecycle
+
     override func viewDidLoad() {
         super.viewDidLoad()
 
         setupTitle()
         setupCollectionView()
-        setupEmptyStateLabel()
+        setupEmptyStateStack()
 
         bindViewModel()
 
         viewModel.loadPhotos()
     }
 
-    private func bindViewModel() {
-        viewModel.$state
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] state in
-                self?.render(state: state)
-            }
-            .store(in: &cancellables)
-    }
-
-    // MARK: Setup
+    // MARK: - Setup
 
     private func setupTitle() {
         navigationController?.navigationBar.prefersLargeTitles = true
@@ -81,15 +122,27 @@ class FavouritesViewController: UIViewController {
         }
     }
 
-    private func setupEmptyStateLabel() {
-        view.addSubview(emptyStateLabel)
+    private func setupEmptyStateStack() {
+        view.addSubview(emptyStateStack)
 
-        emptyStateLabel.snp.makeConstraints { make in
-            make.edges.equalToSuperview().inset(16)
+        emptyStateStack.snp.makeConstraints { make in
+            make.center.equalToSuperview()
+            make.horizontalEdges.equalToSuperview().inset(24)
         }
     }
 
-    // MARK: State
+    // MARK: - Bindings
+
+    private func bindViewModel() {
+        viewModel.$state
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] state in
+                self?.render(state: state)
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - State
 
     private func render(state: FavouritesState) {
         switch state {
@@ -106,17 +159,17 @@ class FavouritesViewController: UIViewController {
 
     private func showEmpty() {
         collectionView.reloadData()
-        emptyStateLabel.isHidden = false
+        emptyStateStack.isHidden = false
     }
 
     private func showContent() {
         collectionView.reloadData()
-        emptyStateLabel.isHidden = true
+        emptyStateStack.isHidden = true
     }
 
     private func showFailed(error: Error) {
         collectionView.reloadData()
-        emptyStateLabel.isHidden = true
+        emptyStateStack.isHidden = true
 
         guard presentedViewController == nil else { return }
 
@@ -135,7 +188,7 @@ class FavouritesViewController: UIViewController {
     }
 }
 
-// MARK: UICollectionViewDataSource
+// MARK: - UICollectionViewDataSource
 
 extension FavouritesViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -154,7 +207,7 @@ extension FavouritesViewController: UICollectionViewDataSource {
     }
 }
 
-// MARK: UICollectionViewDelegate
+// MARK: - UICollectionViewDelegate
 
 extension FavouritesViewController: UICollectionViewDelegate {
 

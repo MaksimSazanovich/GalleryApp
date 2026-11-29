@@ -18,7 +18,7 @@ final class DetailPhotoCell: UICollectionViewCell {
     private let scrollView = UIScrollView()
     private let scrollContentView = UIView()
 
-    private lazy var imageView: UIImageView = {
+    private let imageView: UIImageView = {
         let image = UIImageView()
 
         image.contentMode = .scaleAspectFit

@@ -11,8 +11,13 @@ import SnapKit
 import UIKit
 
 class FavouritesViewController: UIViewController {
+
+    // MARK: - Properties
+
     private let viewModel: FavouritesViewModel
     private var cancellables: Set<AnyCancellable> = []
+
+    // MARK: - UI Elements
 
     private lazy var collectionView: PhotoGridCollectionView = {
         let collectionView = PhotoGridCollectionView()
@@ -23,7 +28,7 @@ class FavouritesViewController: UIViewController {
         return collectionView
     }()
 
-    private lazy var emptyStateStack: UIStackView = {
+    private let emptyStateStack: UIStackView = {
 
         let imageView: UIImageView = {
             let imageView = UIImageView()
@@ -76,6 +81,8 @@ class FavouritesViewController: UIViewController {
         return stack
     }()
 
+    // MARK: - Inits
+
     init(viewModel: FavouritesViewModel) {
         self.viewModel = viewModel
 
@@ -85,6 +92,8 @@ class FavouritesViewController: UIViewController {
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
+
+    // MARK: - Lifecycle
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -98,16 +107,7 @@ class FavouritesViewController: UIViewController {
         viewModel.loadPhotos()
     }
 
-    private func bindViewModel() {
-        viewModel.$state
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] state in
-                self?.render(state: state)
-            }
-            .store(in: &cancellables)
-    }
-
-    // MARK: Setup
+    // MARK: - Setup
 
     private func setupTitle() {
         navigationController?.navigationBar.prefersLargeTitles = true
@@ -131,7 +131,18 @@ class FavouritesViewController: UIViewController {
         }
     }
 
-    // MARK: State
+    // MARK: - Bindings
+
+    private func bindViewModel() {
+        viewModel.$state
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] state in
+                self?.render(state: state)
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - State
 
     private func render(state: FavouritesState) {
         switch state {
@@ -177,7 +188,7 @@ class FavouritesViewController: UIViewController {
     }
 }
 
-// MARK: UICollectionViewDataSource
+// MARK: - UICollectionViewDataSource
 
 extension FavouritesViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -196,7 +207,7 @@ extension FavouritesViewController: UICollectionViewDataSource {
     }
 }
 
-// MARK: UICollectionViewDelegate
+// MARK: - UICollectionViewDelegate
 
 extension FavouritesViewController: UICollectionViewDelegate {
 

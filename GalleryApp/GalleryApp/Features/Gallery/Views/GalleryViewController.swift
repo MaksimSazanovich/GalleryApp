@@ -11,11 +11,16 @@ import SnapKit
 import UIKit
 
 final class GalleryViewController: UIViewController {
+
+    // MARK: - Properties
+
     private let viewModel: GalleryViewModel
     private var cancellables: Set<AnyCancellable> = []
 
     private var photos: [Photo] = []
     private var isLoadingSkeleton = false
+
+    // MARK: - UI Elements
 
     private lazy var collectionView: PhotoGridCollectionView = {
         let collectionView = PhotoGridCollectionView()
@@ -40,6 +45,8 @@ final class GalleryViewController: UIViewController {
 
     private let refreshControl = UIRefreshControl()
 
+    // MARK: - Inits
+
     init(viewModel: GalleryViewModel) {
         self.viewModel = viewModel
         super.init(nibName: nil, bundle: nil)
@@ -48,6 +55,8 @@ final class GalleryViewController: UIViewController {
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
+
+    // MARK: - Lifecycle
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -65,17 +74,7 @@ final class GalleryViewController: UIViewController {
         }
     }
 
-    private func bindViewModel() {
-
-        viewModel.$state
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] state in
-                self?.render(state: state)
-            }
-            .store(in: &cancellables)
-    }
-
-    // MARK: Setup
+    // MARK: - Setup
 
     private func setupTitle() {
         navigationController?.navigationBar.prefersLargeTitles = true
@@ -105,7 +104,19 @@ final class GalleryViewController: UIViewController {
         }
     }
 
-    // MARK: States
+    // MARK: - Bindings
+
+    private func bindViewModel() {
+
+        viewModel.$state
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] state in
+                self?.render(state: state)
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - State
 
     private func render(state: GalleryState) {
         switch state {
@@ -173,7 +184,7 @@ final class GalleryViewController: UIViewController {
     }
 }
 
-// MARK: UICollectionViewDataSource
+// MARK: - UICollectionViewDataSource
 
 extension GalleryViewController: UICollectionViewDataSource {
     func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -198,7 +209,7 @@ extension GalleryViewController: UICollectionViewDataSource {
     }
 }
 
-// MARK: UICollectionViewDelegate
+// MARK: - UICollectionViewDelegate
 
 extension GalleryViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, willDisplay cell: UICollectionViewCell, forItemAt indexPath: IndexPath) {

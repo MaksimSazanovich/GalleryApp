@@ -108,4 +108,20 @@ final class GalleryViewModel {
 
         state = .loaded(photos)
     }
+
+    func toggleFavourite(at index: Int) {
+        var currentPhoto = photos[index]
+        currentPhoto.isFavourite.toggle()
+
+        do {
+            if currentPhoto.isFavourite {
+                try favouritesRepository.add(photo: currentPhoto)
+            } else {
+                try favouritesRepository.remove(id: currentPhoto.id)
+            }
+        } catch {
+            currentPhoto.isFavourite.toggle()
+            print(error.localizedDescription)
+        }
+    }
 }

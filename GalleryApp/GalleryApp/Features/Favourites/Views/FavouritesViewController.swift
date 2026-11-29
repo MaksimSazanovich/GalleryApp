@@ -6,6 +6,7 @@
 //
 
 import Combine
+import Kingfisher
 import SnapKit
 import UIKit
 
@@ -162,5 +163,66 @@ extension FavouritesViewController: UICollectionViewDelegate {
         didSelectItemAt indexPath: IndexPath
     ) {
         viewModel.didSelectPhoto(at: indexPath.item)
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
+        point: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        guard let indexPath = indexPaths.first,
+              indexPath.item < viewModel.photos.count else {
+            return nil
+        }
+
+        let photo = viewModel.photos[indexPath.item]
+
+        return UIContextMenuConfiguration(
+            identifier: indexPath as NSCopying,
+            previewProvider: {
+                let previewViewController = UIViewController()
+                let imageView: UIImageView = {
+                    let imageView = UIImageView()
+
+                    imageView.contentMode = .scaleAspectFill
+                    imageView.layer.cornerRadius = 16
+                    imageView.clipsToBounds = true
+                    imageView.kf.setImage(with: photo.imageURL)
+
+                    return imageView
+                }()
+                previewViewController.view = imageView
+
+                if photo.width > 0 {
+                    let width: CGFloat = UIScreen.main.bounds.width - 48
+                    let height = width * (photo.height / photo.width)
+                    previewViewController.preferredContentSize = CGSize(width: width, height: height)
+                }
+
+                return previewViewController
+            },
+            actionProvider: { [weak self] _ in
+                let title = "Remove from Favourites"
+                let image = UIImage(systemName: "heart.slash")
+
+                let removeAction = UIAction(title: title, image: image) { [weak self] _ in
+                    self?.viewModel.removeFavourite(at: indexPath.item)
+                }
+
+                return UIMenu(children: [removeAction])
+            }
+
+        )
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration,
+        animator: any UIContextMenuInteractionCommitAnimating
+    ) {
+        guard let indexPath = configuration.identifier as? IndexPath else { return }
+        animator.addCompletion { [weak self] in
+            self?.viewModel.didSelectPhoto(at: indexPath.item)
+        }
     }
 }

@@ -54,4 +54,16 @@ final class FavouritesViewModel {
     func onRetry() {
         loadPhotos()
     }
+
+    func removeFavourite(at index: Int) {
+        var currentPhoto = photos[index]
+        currentPhoto.isFavourite = false
+
+        do {
+            try favouritesRepository.remove(id: currentPhoto.id)
+        } catch {
+            currentPhoto.isFavourite.toggle()
+            print(error.localizedDescription)
+        }
+    }
 }

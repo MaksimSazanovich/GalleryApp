@@ -59,9 +59,7 @@ final class DetailPhotoCell: UICollectionViewCell {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        if contentView.bounds.width > 0 {
-            imageHeightConstraint?.update(offset: contentView.bounds.width * currentAspectRatio)
-        }
+        updateImageHeight()
     }
 
     private func setupUI() {
@@ -109,7 +107,7 @@ final class DetailPhotoCell: UICollectionViewCell {
         shimmerView.startAnimating()
         if photo.width > 0 {
             currentAspectRatio = photo.height / photo.width
-            imageHeightConstraint?.update(offset: contentView.bounds.width * currentAspectRatio)
+            updateImageHeight()
         }
         imageView.kf.setImage(with: photo.imageURL) { [weak self] _ in
             self?.shimmerView.stopAnimating()
@@ -125,5 +123,13 @@ final class DetailPhotoCell: UICollectionViewCell {
         imageView.kf.cancelDownloadTask()
         imageView.image = nil
         scrollView.setContentOffset(.zero, animated: false)
+    }
+
+    private func updateImageHeight() {
+        guard contentView.bounds.width > 0, contentView.bounds.height > 0 else { return }
+        let proportionalHeight = contentView.bounds.width * currentAspectRatio
+        let isLandscape = contentView.bounds.width > contentView.bounds.height
+        let targetHeight = isLandscape ? min(proportionalHeight, contentView.bounds.height * 0.85) : proportionalHeight
+        imageHeightConstraint?.update(offset: targetHeight)
     }
 }

@@ -6,6 +6,7 @@
 //
 
 import Combine
+import Kingfisher
 import SnapKit
 import UIKit
 
@@ -210,5 +211,67 @@ extension GalleryViewController: UICollectionViewDelegate {
     func collectionView(_ collectionView: UICollectionView, didSelectItemAt indexPath: IndexPath) {
         guard !isLoadingSkeleton else { return }
         viewModel.didSelectPhoto(at: indexPath.item)
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        contextMenuConfigurationForItemsAt indexPaths: [IndexPath],
+        point: CGPoint
+    ) -> UIContextMenuConfiguration? {
+        guard !isLoadingSkeleton,
+                let indexPath = indexPaths.first,
+              indexPath.item < photos.count else {
+            return nil
+        }
+
+        let photo = photos[indexPath.item]
+
+        return UIContextMenuConfiguration(
+            identifier: indexPath as NSCopying,
+            previewProvider: {
+                let previewViewController = UIViewController()
+                let imageView: UIImageView = {
+                    let imageView = UIImageView()
+
+                    imageView.contentMode = .scaleAspectFill
+                    imageView.layer.cornerRadius = 16
+                    imageView.clipsToBounds = true
+                    imageView.kf.setImage(with: photo.imageURL)
+
+                    return imageView
+                }()
+                previewViewController.view = imageView
+
+                if photo.width > 0 {
+                    let width: CGFloat = UIScreen.main.bounds.width - 48
+                    let height = width * (photo.height / photo.width)
+                    previewViewController.preferredContentSize = CGSize(width: width, height: height)
+                }
+
+                return previewViewController
+            },
+            actionProvider: { [weak self] _ in
+                let title = photo.isFavourite ? "Remove from Favourites" : "Add to Favourites"
+                let image = UIImage(systemName: photo.isFavourite ? "heart.slash" : "heart")
+
+                let toggleAction = UIAction(title: title, image: image) { [weak self] _ in
+                    self?.viewModel.toggleFavourite(at: indexPath.item)
+                }
+
+                return UIMenu(children: [toggleAction])
+            }
+
+        )
+    }
+
+    func collectionView(
+        _ collectionView: UICollectionView,
+        willPerformPreviewActionForMenuWith configuration: UIContextMenuConfiguration,
+        animator: any UIContextMenuInteractionCommitAnimating
+    ) {
+        guard let indexPath = configuration.identifier as? IndexPath else { return }
+        animator.addCompletion { [weak self] in
+            self?.viewModel.didSelectPhoto(at: indexPath.item)
+        }
     }
 }
